@@ -1,0 +1,37 @@
+name: NIFTY 500 Divergence Scanner
+
+on:
+  schedule:
+    - cron: "20 12 * * 1-5"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run NIFTY 500 Scanner
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+        run: |
+          python scanner.py
